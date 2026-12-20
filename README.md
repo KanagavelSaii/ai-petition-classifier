@@ -9,6 +9,20 @@ update the status; citizens track progress anytime.
 Built by [Kanagavel B](https://kanagavelsaii.github.io/portfolio/) —
 B.Tech AI & Data Science, M.E. CSE (pursuing).
 
+## ▶ Live Demo
+
+**Try it in your browser (no installation):**
+https://kanagavelsaii.github.io/portfolio/petition-demo.html
+
+The demo runs the classification + ML prioritisation logic in JavaScript
+with browser-local storage, so anyone can test citizen/officer flows from a
+phone. This repository contains the full Python/FastAPI version with a real
+database, OCR/voice extraction, and secure accounts.
+
+Demo logins: citizen — any username with the same username as password;
+officer — select a department username (e.g. `water`) with password
+`department@1234`.
+
 ## Problem
 
 People in villages and towns face local problems — no drinking water, damaged
