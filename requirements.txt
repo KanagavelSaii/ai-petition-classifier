@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+python-multipart
+# Optional — photo OCR (also needs tesseract-ocr with eng+tam language packs)
+# pytesseract
+# Pillow
+# Optional — voice transcription
+# openai-whisper

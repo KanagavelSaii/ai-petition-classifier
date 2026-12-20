@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Petition System — Submit & Track</title>
+<style>
+  /* Simple, soft theme inspired by Instagram: light background, white cards,
+     one signature gradient (purple -> pink -> orange) for key actions. */
+  :root{
+    --ig-gradient:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);
+    --text:#262626; --muted:#737373; --border:#dbdbdb; --bg:#fafafa;
+  }
+  body{font-family:-apple-system,system-ui,'Segoe UI',Roboto,sans-serif;
+    background:var(--bg);color:var(--text);margin:0;padding:0 20px 32px}
+  .wrap{max-width:860px;margin:0 auto}
+  h1{font-size:28px;margin:22px 0 8px} h2{font-size:20px;margin-top:36px}
+  p{color:#3d3d3d;line-height:1.6}
+  .card{background:#fff;border:1px solid var(--border);border-radius:14px;
+    padding:22px;margin-top:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+  input,textarea,select{width:100%;padding:11px;border-radius:8px;
+    border:1px solid var(--border);background:#fafafa;color:var(--text);
+    box-sizing:border-box;font-size:14.5px}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:#a8a8a8;background:#fff}
+  button{margin-top:18px;padding:11px 22px;border:0;border-radius:9px;
+    font-weight:600;font-size:14.5px;cursor:pointer;
+    background:#0095f6;color:#fff}
+  button:hover{background:#1877f2}
+  .result{white-space:pre-wrap;background:#fafafa;border:1px solid var(--border);
+    border-radius:10px;padding:16px;margin-top:16px;font-size:14px;display:none}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;
+    background:#efefef;color:var(--text);font-size:12px;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+  th,td{text-align:left;padding:9px;border-bottom:1px solid #efefef;vertical-align:top}
+  header{position:sticky;top:0;z-index:10;display:flex;align-items:center;
+    justify-content:space-between;gap:12px;flex-wrap:wrap;
+    background:rgba(255,255,255,.95);backdrop-filter:blur(8px);
+    padding:14px 0;border-bottom:1px solid var(--border)}
+  header .brand{font-size:20px;font-weight:700;letter-spacing:-.3px}
+  header nav{display:flex;gap:8px;flex-wrap:wrap}
+  header nav button{margin-top:0;padding:9px 16px;font-size:13.5px}
+  /* Instagram-gradient ring + text for the brand mark */
+  .brand .ring{display:inline-flex;align-items:center;justify-content:center;
+    width:34px;height:34px;border-radius:50%;background:var(--ig-gradient);
+    color:#fff;font-size:17px;margin-right:8px;vertical-align:-9px}
+  #officerLoginBtn{background:var(--ig-gradient);color:#fff}
+  #officerLoginBtn:hover{filter:brightness(1.06)}
+  #citizenLoginBtn{background:#efefef;color:var(--text)}
+  #citizenLoginBtn:hover{background:#dbdbdb}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="ring">🏛️</span>AI Petition System</div>
+    <nav>
+      <button id="citizenLoginBtn" type="button">👥 Citizen Login</button>
+      <button id="officerLoginBtn" type="button">👨‍💼 Officer Login</button>
+    </nav>
+  </header>
+  <h1>AI Petition Classification System</h1>
+  <p>Submit your local problem as <b>text, photo or voice</b>. AI extracts the content,
+     classifies the problem and routes it to the correct government department.
+     You get a tracking ID to follow the status.</p>
+
+
+  <div class="card" id="authCard">
+    <h2 style="margin-top:0">🔐 Login / Register</h2>
+    <div id="loggedOut">
+      <label>I am a</label>
+      <select id="roleSelect">
+        <option value="citizen">👥 Citizen (common people)</option>
+        <option value="official">👨‍💼 Government Official</option>
+      </select>
+      <div id="registerFields" style="display:none">
+        <label>Full name</label><input id="regName">
+        <label>Phone</label><input id="regPhone">
+        <div id="deptWrap" style="display:none">
+          <label>Your department (officials)</label>
+          <select id="regDepartment"></select>
+        </div>
+      </div>
+      <div id="emailWrap">
+        <label>Username or Email</label><input id="authEmail" placeholder="e.g. kanagavel">
+      </div>
+      <div id="usernameWrap" style="display:none">
+        <label>Select your department username</label>
+        <select id="authUsername">
+          <option value="water">water — Water Supply</option>
+          <option value="electricity">electricity — TANGEDCO</option>
+          <option value="health">health — Health Department</option>
+          <option value="roads">roads — Highways / Municipality</option>
+          <option value="sanitation">sanitation — Sanitation</option>
+          <option value="education">education — Education</option>
+          <option value="agriculture">agriculture — Agriculture</option>
+          <option value="revenue">revenue — Revenue / Taluk</option>
+          <option value="police">police — Police</option>
+          <option value="welfare">welfare — Social Welfare</option>
+          <option value="collector">collector — District Collectorate</option>
+        </select>
+      </div>
+      <label>Password</label><input id="authPassword" type="password">
+      <button id="loginBtn" type="button">Login</button>
+      <button id="toggleRegister" type="button" style="background:#efefef;color:#262626">New user? Register</button>
+      <button id="forgotBtn" type="button" style="background:transparent;color:#0095f6;padding:10px 6px">Forgot password?</button>
+      <div id="resetFields" style="display:none">
+        <label>Reset token (from your email)</label><input id="resetToken">
+        <label>New password</label><input id="resetPassword" type="password">
+        <button id="resetBtn" type="button">Set New Password</button>
+      </div>
+      <div class="result" id="authResult"></div>
+      <p style="font-size:12.5px;color:#737373;margin-top:12px">
+        👨‍💼 Official login: choose Official, <b>select</b> your department
+        username from the dropdown, password <b>department@1234</b>.
+        Citizens: type any username and use the <b>same username as password</b> (demo), register with email, or submit as guest.</p>
+    </div>
+    <div id="loggedIn" style="display:none">
+      <p id="welcomeText"></p>
+      <button id="logoutBtn" type="button" style="background:#efefef;color:#262626">Logout</button>
+    </div>
+  </div>
+
+  <div class="card" id="myCard" style="display:none">
+    <h2 style="margin-top:0">🗂️ My Petitions</h2>
+    <button id="myBtn" type="button">Load My Petitions</button>
+    <div id="myTable"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">📨 Submit a Petition</h2>
+    <form id="submitForm">
+      <label>Your name *</label><input name="citizen_name" required>
+      <label>Phone</label><input name="phone">
+      <label>Location / Village / Ward</label><input name="location">
+      <label>Describe your problem (English or Tamil)</label>
+      <textarea name="description" rows="4" placeholder="e.g. No drinking water supply in our street for 5 days, pipeline leakage near the tank"></textarea>
+      <label>Or upload a photo of the problem / written petition</label>
+      <input type="file" name="photo" accept="image/*">
+      <label>Or upload a voice note</label>
+      <input type="file" name="voice" accept="audio/*">
+      <button type="submit">Submit Petition</button>
+    </form>
+    <div class="result" id="submitResult"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">🔍 Track Your Petition</h2>
+    <form id="trackForm">
+      <label>Tracking ID</label><input name="tracking_id" placeholder="PET-XXXXXX" required>
+      <button type="submit">Check Status</button>
+    </form>
+    <div class="result" id="trackResult"></div>
+  </div>
+
+  <div class="card" id="officialCard" style="display:none">
+    <h2 style="margin-top:0">👨‍💼 Official Dashboard</h2>
+    <button id="loadBtn" type="button">Load Petitions (highest priority first)</button>
+    <div id="officialTable"></div>
+  </div>
+</div>
+
+<script>
+
+// ---- Auth (citizen + official login) ----
+let token = localStorage.getItem('petitionToken') || '';
+let me = JSON.parse(localStorage.getItem('petitionUser') || 'null');
+let registering = false;
+const authHeaders = () => token ? { 'Authorization': 'Bearer ' + token } : {};
+
+async function loadDepartments() {
+  const depts = await (await fetch('/api/departments')).json();
+  document.getElementById('regDepartment').innerHTML =
+    depts.map(d => `<option>${d}</option>`).join('');
+}
+loadDepartments();
+
+function refreshAuthUI() {
+  document.getElementById('loggedOut').style.display = me ? 'none' : 'block';
+  document.getElementById('loggedIn').style.display = me ? 'block' : 'none';
+  document.getElementById('myCard').style.display =
+    me && me.role === 'citizen' ? 'block' : 'none';
+  document.getElementById('officialCard').style.display =
+    me && me.role === 'official' ? 'block' : 'none';
+  if (me) document.getElementById('welcomeText').innerHTML =
+    `Welcome, <b>${me.name}</b> — ${me.role === 'official'
+      ? '👨‍💼 Official, ' + me.department : '👥 Citizen'}`;
+}
+refreshAuthUI();
+
+function goToLogin(role) {
+  if (registering) document.getElementById('toggleRegister').click();
+  document.getElementById('roleSelect').value = role;
+  refreshLoginFields();
+  document.getElementById('authCard').scrollIntoView({ behavior: 'smooth' });
+  const focusEl = role === 'official'
+    ? document.getElementById('authUsername')
+    : document.getElementById('authEmail');
+  setTimeout(() => focusEl.focus(), 400);
+}
+document.getElementById('officerLoginBtn')
+  .addEventListener('click', () => goToLogin('official'));
+document.getElementById('citizenLoginBtn')
+  .addEventListener('click', () => goToLogin('citizen'));
+
+function refreshLoginFields() {
+  const officialLogin =
+    document.getElementById('roleSelect').value === 'official' && !registering;
+  document.getElementById('usernameWrap').style.display = officialLogin ? 'block' : 'none';
+  document.getElementById('emailWrap').style.display = officialLogin ? 'none' : 'block';
+  document.getElementById('deptWrap').style.display =
+    document.getElementById('roleSelect').value === 'official' ? 'block' : 'none';
+}
+document.getElementById('roleSelect').addEventListener('change', refreshLoginFields);
+document.getElementById('toggleRegister').addEventListener('click', () => {
+  registering = !registering;
+  document.getElementById('registerFields').style.display = registering ? 'block' : 'none';
+  document.getElementById('loginBtn').textContent = registering ? 'Register' : 'Login';
+  document.getElementById('toggleRegister').textContent =
+    registering ? 'Already have an account? Login' : 'New user? Register';
+  refreshLoginFields();
+});
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const officialLogin =
+    document.getElementById('roleSelect').value === 'official' && !registering;
+  const email = officialLogin
+    ? document.getElementById('authUsername').value
+    : document.getElementById('authEmail').value;
+  const password = document.getElementById('authPassword').value;
+  const body = registering ? {
+    name: document.getElementById('regName').value, email, password,
+    role: document.getElementById('roleSelect').value,
+    department: document.getElementById('regDepartment').value,
+    phone: document.getElementById('regPhone').value || null
+  } : { email, password };
+  const res = await fetch(registering ? '/api/auth/register' : '/api/auth/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok) return show('authResult', data.detail || 'Login failed');
+  token = data.token; me = data.user;
+  localStorage.setItem('petitionToken', token);
+  localStorage.setItem('petitionUser', JSON.stringify(me));
+  refreshAuthUI();
+});
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await fetch('/api/auth/logout', { method: 'POST', headers: authHeaders() });
+  token = ''; me = null;
+  localStorage.removeItem('petitionToken');
+  localStorage.removeItem('petitionUser');
+  refreshAuthUI();
+});
+document.getElementById('forgotBtn').addEventListener('click', async () => {
+  const email = document.getElementById('authEmail').value;
+  if (!email) return show('authResult', 'Enter your email above first, then tap Forgot password.');
+  const res = await fetch('/api/auth/forgot-password', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email })
+  });
+  const data = await res.json();
+  document.getElementById('resetFields').style.display = 'block';
+  if (data.demo_reset_token) document.getElementById('resetToken').value = data.demo_reset_token;
+  show('authResult', data.message + (data.demo_note ? '\n' + data.demo_note : ''));
+});
+document.getElementById('resetBtn').addEventListener('click', async () => {
+  const res = await fetch('/api/auth/reset-password', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      token: document.getElementById('resetToken').value,
+      new_password: document.getElementById('resetPassword').value
+    })
+  });
+  const data = await res.json();
+  show('authResult', res.ok ? data.message : (data.detail || 'Reset failed'));
+  if (res.ok) document.getElementById('resetFields').style.display = 'none';
+});
+document.getElementById('myBtn').addEventListener('click', async () => {
+  const rows = await (await fetch('/api/my-petitions', { headers: authHeaders() })).json();
+  document.getElementById('myTable').innerHTML = rows.length
+    ? '<table><tr><th>ID</th><th>Category</th><th>Priority</th><th>Status</th><th>Official note</th></tr>' +
+      rows.map(p => `<tr><td>${p.tracking_id}</td><td>${p.category}</td>
+        <td><span class="badge">${p.priority_label}</span></td><td>${p.status}</td>
+        <td>${p.official_note || '-'}</td></tr>`).join('') + '</table>'
+    : '<p>No petitions yet. Submit your first one above.</p>';
+});
+
+const show = (id, obj) => {
+  const el = document.getElementById(id);
+  el.style.display = 'block';
+  el.textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2);
+};
+
+document.getElementById('submitForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const res = await fetch('/api/petitions', { method: 'POST', headers: authHeaders(), body: new FormData(e.target) });
+  show('submitResult', await res.json());
+});
+
+document.getElementById('trackForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = new FormData(e.target).get('tracking_id');
+  const res = await fetch('/api/petitions/' + encodeURIComponent(id));
+  const p = await res.json();
+  if (!res.ok) return show('trackResult', p.detail || 'Not found');
+  show('trackResult',
+    `Tracking ID : ${p.tracking_id}\nCategory    : ${p.category}\nDepartment  : ${p.department}\n` +
+    `Urgency     : ${p.urgency}\nStatus      : ${p.status}\nOfficial note: ${p.official_note || '-'}\n\nHistory:\n` +
+    p.history.map(h => `• ${h.changed_at} — ${h.status}${h.note ? ' (' + h.note + ')' : ''}`).join('\n'));
+});
+
+document.getElementById('loadBtn').addEventListener('click', async () => {
+  const rows = await (await fetch('/api/official/petitions', { headers: authHeaders() })).json();
+  document.getElementById('officialTable').innerHTML =
+    '<table><tr><th>ID</th><th>Category / Department</th><th>Priority (ML)</th><th>Summary</th><th>Status</th><th>Update</th></tr>' +
+    rows.map(p => `<tr>
+      <td>${p.tracking_id}<br><small>${p.input_type}</small></td>
+      <td>${p.category}<br><small>${p.department}</small></td>
+      <td><span class="badge">${p.priority_label} · ${p.priority_score}/100</span><br><small>${p.sentiment} sentiment</small></td>
+      <td>${p.summary || ''}<br><small>${p.location || ''}</small></td>
+      <td>${p.status}</td>
+      <td><select id="s-${p.tracking_id}">
+        ${['Submitted','Under Review','In Progress','Resolved','Rejected'].map(s =>
+          `<option ${s === p.status ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+        <button type="button" onclick="updateStatus('${p.tracking_id}')">Save</button></td>
+    </tr>`).join('') + '</table>';
+});
+
+async function updateStatus(id) {
+  const status = document.getElementById('s-' + id).value;
+  const note = prompt('Note for the citizen (optional):') || null;
+  await fetch('/api/official/petitions/' + id, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json', ...authHeaders() },
+    body: JSON.stringify({ status, note })
+  });
+  document.getElementById('loadBtn').click();
+}
+</script>
+</body>
+</html>
