@@ -18,6 +18,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from .text_cleaning import clean_text
+
 # --- Sentiment lexicons (word -> polarity weight) ---------------------------
 NEGATIVE = {
     "suffering": 3, "suffer": 3, "worst": 3, "terrible": 3, "horrible": 3,
@@ -62,7 +64,7 @@ class Priority:
 
 def sentiment_analysis(text: str) -> tuple[str, float, float]:
     """Return (label, polarity -1..1, intensity 0..1)."""
-    clean = " ".join((text or "").lower().split())
+    clean = clean_text(text)
     neg = pos = 0.0
     for word, weight in NEGATIVE.items():
         pattern = rf"\b{re.escape(word)}\b" if word.isascii() else re.escape(word)
@@ -95,7 +97,7 @@ def sentiment_analysis(text: str) -> tuple[str, float, float]:
 
 def prioritise(text: str, category: str, urgency_score: int) -> Priority:
     """Combine urgency, sentiment, severity, people affected and duration."""
-    clean = " ".join((text or "").lower().split())
+    clean = clean_text(text)
     sentiment, polarity, intensity = sentiment_analysis(text)
     reasons: list[str] = []
 

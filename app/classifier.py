@@ -11,6 +11,7 @@ import re
 from dataclasses import dataclass, field
 
 from .prioritizer import prioritise
+from .text_cleaning import clean_text
 
 # category -> (department, {keyword: weight})
 CATEGORIES: dict[str, tuple[str, dict[str, int]]] = {
@@ -102,7 +103,7 @@ def _score(text: str, keywords: dict[str, int]) -> tuple[int, list[str]]:
 
 def classify(text: str) -> Classification:
     """Classify petition text into category + responsible department."""
-    clean = " ".join((text or "").lower().split())
+    clean = clean_text(text)
     scores: dict[str, tuple[int, list[str]]] = {}
     for category, (_dept, keywords) in CATEGORIES.items():
         scores[category] = _score(clean, keywords)
